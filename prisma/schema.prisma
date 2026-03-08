@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Client {
+  id           String    @id @default(cuid())
+  name         String
+  businessType String?
+  notes        String?
+  clusters     Cluster[]
+}
+
+model Cluster {
+  id       String   @id @default(cuid())
+  name     String
+  clientId String
+  client   Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  prompts  Prompt[]
+}
+
+model Prompt {
+  id        String  @id @default(cuid())
+  text      String
+  clusterId String
+  cluster   Cluster @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+  runs      Run[]
+}
+
+model Run {
+  id               String  @id @default(cuid())
+  promptId         String
+  prompt           Prompt  @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  date             DateTime
+  engine           String
+  brandMentioned   Boolean
+  brandOrder       Int?
+  competitors      String?
+  notes            String?
+  visibilityScore  Int
+  accuracyScore    Int
+  competitiveScore Int
+  suggestedAction  String?
+}
